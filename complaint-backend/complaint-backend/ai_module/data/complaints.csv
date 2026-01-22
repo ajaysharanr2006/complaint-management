@@ -1,0 +1,68 @@
+id,text,category,priority,sentiment,urgency,resolution_time
+1,no water supply in my area,Water,High,Angry,Emergency,48
+2,water supply delayed today,Water,Medium,Frustrated,Important,30
+3,low water pressure reported,Water,Medium,Calm,Routine,20
+4,dirty water coming from tap,Water,High,Angry,Emergency,48
+5,water leakage near main road,Water,High,Frustrated,Important,30
+6,irregular water supply problem,Water,Medium,Frustrated,Important,30
+7,water shortage in residential area,Water,High,Angry,Emergency,48
+8,pipeline burst causing water loss,Water,High,Angry,Emergency,48
+9,water supply delayed this morning,Water,Medium,Frustrated,Routine,20
+10,contaminated drinking water issue,Water,High,Angry,Emergency,48
+
+11,frequent power cuts in my area,Electricity,High,Frustrated,Important,26
+12,power outage since morning,Electricity,High,Angry,Emergency,36
+13,voltage fluctuation damaging appliances,Electricity,High,Angry,Important,26
+14,street lights not working at night,Electricity,Medium,Calm,Routine,18
+15,transformer failure near house,Electricity,High,Angry,Emergency,36
+16,electric meter not functioning,Electricity,Medium,Frustrated,Important,26
+17,electric supply unstable today,Electricity,Medium,Frustrated,Routine,18
+18,power failure during peak hours,Electricity,High,Angry,Important,26
+19,street lighting issue in locality,Electricity,Medium,Calm,Routine,18
+20,electric pole sparks noticed,Electricity,High,Angry,Emergency,36
+
+21,garbage not collected for days,Sanitation,High,Angry,Emergency,54
+22,overflowing drainage near my house,Sanitation,High,Angry,Emergency,54
+23,sewage water leaking on road,Sanitation,High,Angry,Emergency,54
+24,garbage bins overflowing badly,Sanitation,Medium,Frustrated,Important,40
+25,public toilet not cleaned regularly,Sanitation,Medium,Frustrated,Routine,24
+26,bad smell from open sewage,Sanitation,High,Angry,Important,40
+27,drainage blockage causing overflow,Sanitation,High,Angry,Emergency,54
+28,irregular waste collection issue,Sanitation,Medium,Frustrated,Important,40
+29,unhygienic sanitation conditions,Sanitation,High,Angry,Emergency,54
+30,sewage overflow after rain,Sanitation,High,Angry,Emergency,54
+
+31,road is full of potholes,Transport,High,Angry,Emergency,90
+32,severe potholes causing accidents,Transport,High,Angry,Emergency,90
+33,broken road surface after rains,Transport,High,Angry,Emergency,90
+34,poor road condition in locality,Transport,Medium,Frustrated,Important,72
+35,road damage making travel difficult,Transport,Medium,Frustrated,Important,72
+36,potholes on main road causing traffic,Transport,High,Angry,Emergency,90
+37,bus service delayed daily,Transport,Low,Frustrated,Routine,48
+38,public transport overcrowded,Transport,Medium,Frustrated,Important,72
+39,bus route cancelled without notice,Transport,Medium,Angry,Important,72
+40,traffic signal not working,Transport,High,Angry,Emergency,90
+
+41,water supply disrupted in zone 1,Water,High,Angry,Emergency,48
+42,water leakage reported in zone 2,Water,High,Frustrated,Important,30
+43,low pressure water issue zone 3,Water,Medium,Frustrated,Routine,20
+44,dirty water problem zone 4,Water,High,Angry,Emergency,48
+45,irregular water supply zone 5,Water,Medium,Frustrated,Important,30
+
+46,power cut in zone 1,Electricity,High,Angry,Emergency,36
+47,voltage issue in zone 2,Electricity,High,Frustrated,Important,26
+48,street light issue zone 3,Electricity,Medium,Calm,Routine,18
+49,transformer fault zone 4,Electricity,High,Angry,Emergency,36
+50,electric supply unstable zone 5,Electricity,Medium,Frustrated,Routine,18
+
+51,garbage issue in zone 1,Sanitation,High,Angry,Emergency,54
+52,drainage overflow zone 2,Sanitation,High,Angry,Emergency,54
+53,sewage smell zone 3,Sanitation,High,Angry,Important,40
+54,garbage bins full zone 4,Sanitation,Medium,Frustrated,Important,40
+55,toilet cleaning issue zone 5,Sanitation,Medium,Frustrated,Routine,24
+
+56,potholes issue in zone 1,Transport,High,Angry,Emergency,90
+57,broken road zone 2,Transport,High,Angry,Emergency,90
+58,bus delay zone 3,Transport,Low,Frustrated,Routine,48
+59,transport overcrowding zone 4,Transport,Medium,Frustrated,Important,72
+60,signal failure zone 5,Transport,High,Angry,Emergency,90
