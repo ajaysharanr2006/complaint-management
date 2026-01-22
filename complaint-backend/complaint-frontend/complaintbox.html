@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Complaint Box – New Complaints</title>
+
+    <style>
+/* =========================
+   GLOBAL RESET & BASE
+========================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #0f172a, #020617);
+    color: #e5e7eb;
+    overflow-x: hidden;
+}
+
+/* =========================
+   BACKGROUND
+========================= */
+.background {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.background span {
+    position: absolute;
+    color: rgba(148,163,184,0.18);
+    font-size: 1.1rem;
+    animation: floatText 24s linear infinite;
+}
+
+@keyframes floatText {
+    0% { transform: translateY(0); opacity: 0.12; }
+    100% { transform: translateY(-120px); opacity: 0.08; }
+}
+
+/* =========================
+   CONTAINER
+========================= */
+.container {
+    position: relative;
+    z-index: 1;
+    padding: 40px 20px;
+    max-width: 1100px;
+    margin: auto;
+}
+
+/* =========================
+   TITLES
+========================= */
+h1 {
+    font-size: 2.4rem;
+    margin-bottom: 8px;
+}
+
+.glow-text {
+    text-shadow:
+        0 0 8px rgba(96,165,250,0.4),
+        0 0 16px rgba(37,99,235,0.6),
+        0 0 32px rgba(30,64,175,0.7);
+}
+
+.subtitle {
+    margin-bottom: 30px;
+    color: #cbd5f5;
+}
+
+/* =========================
+   COMPLAINT CARD
+========================= */
+.card {
+    background: rgba(15,23,42,0.75);
+    backdrop-filter: blur(8px);
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+    margin-bottom: 22px;
+}
+
+.card h3 {
+    margin-bottom: 12px;
+    color: #93c5fd;
+}
+
+.card p {
+    font-size: 0.95rem;
+    color: #cbd5f5;
+    margin-bottom: 6px;
+}
+
+/* =========================
+   TAGS
+========================= */
+.tag {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    margin-right: 8px;
+    margin-top: 8px;
+}
+
+.new {
+    background: rgba(234,179,8,0.2);
+    color: #fde68a;
+}
+
+.category {
+    background: rgba(59,130,246,0.2);
+    color: #bfdbfe;
+}
+
+.time {
+    background: rgba(148,163,184,0.15);
+    color: #e5e7eb;
+}
+
+/* =========================
+   BUTTONS
+========================= */
+.button-group {
+    margin-top: 14px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 10px 18px;
+    font-size: 0.9rem;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn.primary {
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    color: #fff;
+}
+
+.btn.secondary {
+    background: transparent;
+    border: 1px solid #64748b;
+    color: #e5e7eb;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+/* =========================
+   FOOTER BUTTON
+========================= */
+.back-btn {
+    margin-top: 30px;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+@media (max-width: 768px) {
+    h1 { font-size: 2rem; }
+}
+
+/* =========================
+   INTERACTIVE CANVAS BACKGROUND
+========================= */
+#interactive-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: transparent;
+}
+
+    </style>
+</head>
+
+<body>
+<canvas id="interactive-bg"></canvas>
+<div class="background">
+    <span style="top:15%;left:15%;">Complaint Box</span>
+    <span style="top:35%;left:70%;">Admin Review</span>
+    <span style="top:65%;left:40%;">New Issues</span>
+</div>
+
+<div class="container">
+    <h1 class="glow-text">Complaint Box</h1>
+    <p class="subtitle">Newly submitted complaints awaiting action</p>
+
+    <div id="complaintContainer"></div>
+
+    <button class="btn secondary back-btn" onclick="goBack()">
+        Back to Admin Dashboard
+    </button>
+</div>
+
+<script>
+const BACKEND_API = "http://localhost:5000";
+
+/* =========================
+   MOCK COMPLAINT DATA
+========================= */
+const newComplaints = [
+    {
+        id: 401,
+        address: "T. Nagar, Chennai, Tamil Nadu, India",
+        description: "No water supply since yesterday",
+        category: "Water",
+        photos: [
+            "uploads/401_photo1.jpg",
+            "uploads/401_photo2.jpg"
+        ]
+    },
+    {
+        id: 402,
+        address: "Velachery, Chennai, Tamil Nadu, India",
+        description: "Street lights not working in main road",
+        category: "Electricity",
+        photos: [
+            "uploads/402_light_issue.jpg"
+        ]
+    },
+    {
+        id: 403,
+        address: "Anna Nagar, Chennai, Tamil Nadu, India",
+        description: "Garbage not collected for past 3 days",
+        category: "Sanitation",
+        photos: []
+    }
+];
+
+/* =========================
+   LOAD COMPLAINTS
+========================= */
+async function loadComplaints() {
+    const container = document.getElementById("complaintContainer");
+    container.innerHTML = "";
+
+    for (let c of newComplaints) {
+        const estimatedTime = getEstimatedTime(c.description);
+
+        container.innerHTML += `
+            <div class="card">
+                <h3>Complaint #${c.id}</h3>
+                <p><strong>Area:</strong> ${c.address}</p>
+                <p><strong>Problem:</strong> ${c.description}</p>
+
+                <span class="tag new">New</span>
+                <span class="tag category">${c.category}</span>
+                <span class="tag time">Estimated Time: ${estimatedTime}</span>
+
+                ${renderPhotos(c.photos)}
+
+                <div class="button-group">
+                    <button class="btn primary" onclick="moveToProgress(${c.id})">
+                        Move to Work In Progress
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+}
+
+/* =========================
+   PHOTO DOWNLOAD SECTION
+========================= */
+function renderPhotos(photos) {
+    if (!photos || photos.length === 0) {
+        return `<p style="margin-top:10px;color:#94a3b8;">No photos uploaded</p>`;
+    }
+
+    let html = `<p style="margin-top:10px;"><strong>Uploaded Photos:</strong></p>`;
+    photos.forEach((photo, index) => {
+        html += `
+            <a href="${photo}" download class="btn secondary" style="margin-right:8px;margin-top:6px;">
+                Download Photo ${index + 1}
+            </a>
+        `;
+    });
+    return html;
+}
+
+/* =========================
+   TIME ESTIMATION (MOCK)
+========================= */
+function getEstimatedTime(text) {
+    if (text.toLowerCase().includes("water")) return "24 hours";
+    if (text.toLowerCase().includes("light")) return "12 hours";
+    if (text.toLowerCase().includes("garbage")) return "36 hours";
+    return "48 hours";
+}
+
+/* =========================
+   ACTIONS
+========================= */
+function moveToProgress(id) {
+    alert(`Complaint #${id} moved to Work In Progress`);
+}
+
+/* =========================
+   NAVIGATION
+========================= */
+function goBack() {
+    window.location.href = "admin.html";
+}
+
+loadComplaints();
+ 
+/* =========================
+   INTERACTIVE BACKGROUND WITH MOUSE
+========================= */
+const canvas = document.getElementById("interactive-bg");
+const ctx = canvas.getContext("2d");
+
+let particles = [];
+const PARTICLE_COUNT = 300;
+const CONNECT_DISTANCE = 80;
+const MOUSE_RADIUS = 90;
+
+const mouse = {
+    x: null,
+    y: null
+};
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+/* =========================
+   MOUSE TRACKING
+========================= */
+window.addEventListener("mousemove", e => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+});
+
+window.addEventListener("mouseleave", () => {
+    mouse.x = null;
+    mouse.y = null;
+});
+
+/* =========================
+   PARTICLE CLASS
+========================= */
+class Particle {
+    constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.vx = (Math.random() - 0.5) * 0.7;
+        this.vy = (Math.random() - 0.5) * 0.7;
+        this.size = Math.random() * 2 + 0.6;
+    }
+
+    move() {
+        this.x += this.vx;
+        this.y += this.vy;
+
+        // Bounce off edges
+        if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+
+        // Mouse interaction
+        if (mouse.x && mouse.y) {
+            const dx = this.x - mouse.x;
+            const dy = this.y - mouse.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < MOUSE_RADIUS) {
+                const force = (MOUSE_RADIUS - distance) / MOUSE_RADIUS;
+                this.vx += (dx / distance) * force * 0.6;
+                this.vy += (dy / distance) * force * 0.6;
+            }
+        }
+    }
+
+    draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(148,163,184,0.55)";
+        ctx.fill();
+    }
+}
+
+/* =========================
+   INITIALIZE
+========================= */
+function initParticles() {
+    particles = [];
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+        particles.push(new Particle());
+    }
+}
+
+/* =========================
+   CONNECT PARTICLES
+========================= */
+function connectParticles() {
+    for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+
+            if (dist < CONNECT_DISTANCE) {
+                ctx.strokeStyle = "rgba(96,165,250,0.08)";
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(particles[i].x, particles[i].y);
+                ctx.lineTo(particles[j].x, particles[j].y);
+                ctx.stroke();
+            }
+        }
+    }
+}
+
+/* =========================
+   ANIMATE
+========================= */
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    particles.forEach(p => {
+        p.move();
+        p.draw();
+    });
+
+    connectParticles();
+    requestAnimationFrame(animate);
+}
+
+initParticles();
+animate();
+</script>
+
+</body>
+</html>

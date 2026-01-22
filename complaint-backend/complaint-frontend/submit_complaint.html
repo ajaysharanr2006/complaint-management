@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Submit Complaint</title>
+
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+    <style>
+/* =========================
+   GLOBAL RESET & BASE
+========================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #0f172a, #020617);
+    color: #e5e7eb;
+    overflow-x: hidden;
+}
+
+/* =========================
+   BACKGROUND
+========================= */
+.background {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.background span {
+    position: absolute;
+    color: rgba(148,163,184,0.18);
+    font-size: 1.1rem;
+    animation: floatText 24s linear infinite;
+}
+
+@keyframes floatText {
+    0% { transform: translateY(0); opacity: 0.12; }
+    100% { transform: translateY(-120px); opacity: 0.08; }
+}
+
+/* =========================
+   CONTAINER & CARD
+========================= */
+.container {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    padding: 32px 20px;
+    display: flex;
+    justify-content: center;
+}
+
+.card {
+    width: 100%;
+    max-width: 720px;
+    background: rgba(15,23,42,0.75);
+    backdrop-filter: blur(8px);
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+}
+
+/* =========================
+   TITLES
+========================= */
+h1 {
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.glow-text {
+    text-shadow:
+        0 0 8px rgba(96,165,250,0.4),
+        0 0 16px rgba(37,99,235,0.6),
+        0 0 32px rgba(30,64,175,0.7);
+}
+
+/* =========================
+   MAP
+========================= */
+#map {
+    height: 280px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    margin-bottom: 14px;
+}
+
+/* =========================
+   LOCATION DISPLAY
+========================= */
+.location-box {
+    font-size: 0.9rem;
+    color: #93c5fd;
+    margin-bottom: 18px;
+}
+
+/* =========================
+   FORM
+========================= */
+.input-group {
+    margin-bottom: 18px;
+}
+
+label {
+    font-size: 0.85rem;
+    color: #cbd5f5;
+    display: block;
+    margin-bottom: 6px;
+}
+
+textarea, input[type="file"] {
+    width: 100%;
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #334155;
+    background: #020617;
+    color: #e5e7eb;
+}
+
+textarea {
+    resize: none;
+    height: 120px;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+}
+
+/* =========================
+   BUTTONS
+========================= */
+.button-group {
+    display: flex;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.btn {
+    flex: 1;
+    padding: 14px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: 0.3s;
+}
+
+.btn.primary {
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    color: #fff;
+}
+
+.btn.secondary {
+    background: transparent;
+    border: 1px solid #64748b;
+    color: #e5e7eb;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+/* =========================
+   MESSAGE
+========================= */
+.message {
+    margin-top: 14px;
+    font-size: 0.9rem;
+    text-align: center;
+    color: #93c5fd;
+}
+    /* =========================
+   INTERACTIVE CANVAS BACKGROUND
+========================= */
+#interactive-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: transparent;
+}
+
+
+    </style>
+</head>
+
+<body>
+<canvas id="interactive-bg"></canvas>
+
+<div class="background">
+    <span style="top:18%;left:20%;">Smart City</span>
+    <span style="top:40%;left:70%;">Location Mapping</span>
+    <span style="top:70%;left:35%;">Public Utilities</span>
+</div>
+
+<div class="container">
+    <div class="card">
+        <h1 class="glow-text">Submit Complaint</h1>
+
+        <!-- MAP -->
+        <div id="map"></div>
+
+        <!-- ADDRESS -->
+        <div class="location-box" id="locationText">
+            Click on the map to pin your location
+        </div>
+
+        <!-- DESCRIPTION -->
+        <div class="input-group">
+            <label>Complaint Description</label>
+            <textarea id="description" placeholder="Describe your issue..."></textarea>
+        </div>
+
+        <!-- ATTACHMENT -->
+        <div class="input-group">
+            <label>Attach Photos (Optional)</label>
+            <input type="file" multiple>
+        </div>
+
+        <!-- BUTTONS -->
+        <div class="button-group">
+            <button class="btn primary" onclick="submitComplaint()">Submit</button>
+            <button class="btn secondary" onclick="goBack()">Back</button>
+        </div>
+
+        <div class="message" id="msg"></div>
+    </div>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+const BACKEND_API = "http://localhost:5000";
+
+let selectedLat = null;
+let selectedLng = null;
+let selectedAddress = "";
+let marker = null;
+
+/* =========================
+   MAP INIT
+========================= */
+const map = L.map('map').setView([13.0827, 80.2707], 12); // Default: Chennai
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19
+}).addTo(map);
+
+/* =========================
+   MAP CLICK → ADDRESS
+========================= */
+map.on('click', async function (e) {
+    selectedLat = e.latlng.lat;
+    selectedLng = e.latlng.lng;
+
+    if (marker) {
+        marker.setLatLng(e.latlng);
+    } else {
+        marker = L.marker(e.latlng).addTo(map);
+    }
+
+    document.getElementById("locationText").innerText =
+        "Fetching address...";
+
+    try {
+        const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${selectedLat}&lon=${selectedLng}`
+        );
+        const data = await response.json();
+        selectedAddress = data.display_name || "Address not found";
+
+        document.getElementById("locationText").innerText =
+            `Pinned Location: ${selectedAddress}`;
+    } catch (err) {
+        document.getElementById("locationText").innerText =
+            "Unable to fetch address";
+    }
+});
+
+/* =========================
+   SUBMIT
+========================= */
+function submitComplaint() {
+    const description = document.getElementById("description").value.trim();
+
+    if (!selectedAddress) {
+        document.getElementById("msg").innerText =
+            "Please pin your location on the map.";
+        return;
+    }
+
+    if (!description) {
+        document.getElementById("msg").innerText =
+            "Please enter complaint description.";
+        return;
+    }
+
+    // MOCK SUBMIT DATA
+    console.log({
+        address: selectedAddress,
+        latitude: selectedLat,
+        longitude: selectedLng,
+        description: description
+    });
+
+    document.getElementById("msg").innerText =
+        "Complaint submitted successfully!";
+}
+
+/* =========================
+   BACK
+========================= */
+function goBack() {
+    window.location.href = "citizen.html";
+}
+
+/* =========================
+   INTERACTIVE BACKGROUND WITH MOUSE
+========================= */
+const canvas = document.getElementById("interactive-bg");
+const ctx = canvas.getContext("2d");
+
+let particles = [];
+const PARTICLE_COUNT = 300;
+const CONNECT_DISTANCE = 80;
+const MOUSE_RADIUS = 90;
+
+const mouse = {
+    x: null,
+    y: null
+};
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+/* =========================
+   MOUSE TRACKING
+========================= */
+window.addEventListener("mousemove", e => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+});
+
+window.addEventListener("mouseleave", () => {
+    mouse.x = null;
+    mouse.y = null;
+});
+
+/* =========================
+   PARTICLE CLASS
+========================= */
+class Particle {
+    constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.vx = (Math.random() - 0.5) * 0.7;
+        this.vy = (Math.random() - 0.5) * 0.7;
+        this.size = Math.random() * 2 + 0.6;
+    }
+
+    move() {
+        this.x += this.vx;
+        this.y += this.vy;
+
+        // Bounce off edges
+        if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+
+        // Mouse interaction
+        if (mouse.x && mouse.y) {
+            const dx = this.x - mouse.x;
+            const dy = this.y - mouse.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < MOUSE_RADIUS) {
+                const force = (MOUSE_RADIUS - distance) / MOUSE_RADIUS;
+                this.vx += (dx / distance) * force * 0.6;
+                this.vy += (dy / distance) * force * 0.6;
+            }
+        }
+    }
+
+    draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(148,163,184,0.55)";
+        ctx.fill();
+    }
+}
+
+/* =========================
+   INITIALIZE
+========================= */
+function initParticles() {
+    particles = [];
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+        particles.push(new Particle());
+    }
+}
+
+/* =========================
+   CONNECT PARTICLES
+========================= */
+function connectParticles() {
+    for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+
+            if (dist < CONNECT_DISTANCE) {
+                ctx.strokeStyle = "rgba(96,165,250,0.08)";
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(particles[i].x, particles[i].y);
+                ctx.lineTo(particles[j].x, particles[j].y);
+                ctx.stroke();
+            }
+        }
+    }
+}
+
+/* =========================
+   ANIMATE
+========================= */
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    particles.forEach(p => {
+        p.move();
+        p.draw();
+    });
+
+    connectParticles();
+    requestAnimationFrame(animate);
+}
+
+initParticles();
+animate();
+</script>
+
+</body>
+</html>

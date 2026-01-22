@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Secure Intelligent Public Utility Complaint Management System</title>
+
+<style>
+/* ===== ORIGINAL CSS (UNCHANGED) ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #0f172a, #020617);
+    color: #e5e7eb;
+    overflow-x: hidden;
+}
+
+.background {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.background span {
+    position: absolute;
+    color: rgba(148, 163, 184, 0.18);
+    font-size: 1.1rem;
+    animation: floatTextEnhanced 24s linear infinite;
+    white-space: nowrap;
+}
+
+.background span:nth-child(1){top:12%;left:10%;}
+.background span:nth-child(2){top:28%;left:70%;}
+.background span:nth-child(3){top:50%;left:40%;}
+.background span:nth-child(4){top:72%;left:18%;}
+.background span:nth-child(5){top:82%;left:62%;}
+.background span:nth-child(6){top:20%;left:48%;}
+
+@keyframes floatTextEnhanced {
+    0% { transform: translateY(0); opacity: 0.12; }
+    50% { opacity: 0.35; }
+    100% { transform: translateY(-120px); opacity: 0.08; }
+}
+
+.container {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+h1 {
+    font-size: 2.6rem;
+    margin-bottom: 40px;
+    color: #f8fafc;
+}
+
+.button-group {
+    display: flex;
+    gap: 22px;
+}
+
+.btn {
+    padding: 14px 36px;
+    font-size: 1rem;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn.primary {
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    color: white;
+}
+
+.btn.primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 30px rgba(37,99,235,0.7);
+}
+
+.glow-text {
+    text-shadow:
+        0 0 8px rgba(96,165,250,0.4),
+        0 0 16px rgba(37,99,235,0.6),
+        0 0 32px rgba(30,64,175,0.7);
+    animation: glowPulse 3s infinite;
+}
+
+@keyframes glowPulse {
+    0% { opacity: .8; }
+    50% { opacity: 1; }
+    100% { opacity: .8; }
+}
+
+#interactive-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* ===== NEW: ROLE SELECTION MODAL (ADDED ONLY) ===== */
+.role-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2,6,23,0.75);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+}
+
+.role-box {
+    background: #020617;
+    border: 1px solid #2563eb;
+    box-shadow: 0 0 30px rgba(37,99,235,0.5);
+    border-radius: 14px;
+    padding: 30px 40px;
+    text-align: center;
+    animation: scaleIn 0.35s ease;
+}
+
+@keyframes scaleIn {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.role-box h2 {
+    margin-bottom: 22px;
+    font-size: 1.4rem;
+}
+
+.role-actions {
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="interactive-bg"></canvas>
+
+<div class="background">
+    <span>No water supply</span>
+    <span>Power outage</span>
+    <span>Streetlight not working</span>
+    <span>Garbage not collected</span>
+    <span>Road full of potholes</span>
+    <span>Bus service delayed</span>
+</div>
+
+<div class="container">
+    <h1 class="glow-text">
+        Secure Intelligent Public Utility Complaint<br>
+        Management System
+    </h1>
+
+    <div class="button-group">
+        <button class="btn primary" onclick="openRoleBox()">Login</button>
+    </div>
+</div>
+
+<!-- ROLE SELECTION BOX -->
+<div class="role-overlay" id="roleOverlay">
+    <div class="role-box">
+        <h2>Login As</h2>
+        <div class="role-actions">
+            <button class="btn primary" onclick="goToIndex()">Citizen</button>
+            <button class="btn primary" onclick="goToIndexadmin()">Admin</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ===== ROLE BOX LOGIC (MINIMAL ADDITION) ===== */
+function openRoleBox() {
+    document.getElementById("roleOverlay").style.display = "flex";
+}
+
+function goToIndex() {
+    window.location.href = "index.html";
+}
+
+function goToIndexadmin() {
+    window.location.href = "admin_login.html";
+}
+
+/* ===== ORIGINAL PARTICLE JS (UNCHANGED) ===== */
+const canvas = document.getElementById("interactive-bg");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+let mouse = { x: null, y: null };
+let particles = [];
+
+addEventListener("resize", () => {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+});
+
+addEventListener("mousemove", e => {
+    mouse.x = e.x;
+    mouse.y = e.y;
+});
+
+class Particle {
+    constructor(x, y) {
+        this.x = x; this.y = y;
+        this.dx = (Math.random() - .5) * .3;
+        this.dy = (Math.random() - .5) * .3;
+        this.r = Math.random() * 2 + 1;
+    }
+    draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(96,165,250,.6)";
+        ctx.fill();
+    }
+    update() {
+        this.x += this.dx; this.y += this.dy;
+        if (this.x < 0 || this.x > canvas.width) this.dx *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.dy *= -1;
+        this.draw();
+    }
+}
+
+for (let i = 0; i < 120; i++)
+    particles.push(new Particle(Math.random()*canvas.width, Math.random()*canvas.height));
+
+function animate() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p => p.update());
+    requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>

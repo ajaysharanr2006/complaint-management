@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+
+    <style>
+/* =========================
+   GLOBAL RESET & BASE
+========================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #0f172a, #020617);
+    color: #e5e7eb;
+    overflow-x: hidden;
+}
+
+/* =========================
+   ANIMATED BACKGROUND
+========================= */
+.background {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.background span {
+    position: absolute;
+    color: rgba(148, 163, 184, 0.18);
+    font-size: 1.1rem;
+    animation: floatTextEnhanced 24s linear infinite;
+    white-space: nowrap;
+}
+
+.background span:nth-child(1) { top: 15%; left: 12%; }
+.background span:nth-child(2) { top: 30%; left: 70%; }
+.background span:nth-child(3) { top: 52%; left: 42%; }
+.background span:nth-child(4) { top: 74%; left: 20%; }
+.background span:nth-child(5) { top: 86%; left: 62%; }
+
+@keyframes floatTextEnhanced {
+    0% { transform: translateY(0); opacity: 0.12; }
+    50% { opacity: 0.35; }
+    100% { transform: translateY(-120px); opacity: 0.08; }
+}
+
+/* =========================
+   CONTAINER
+========================= */
+.container {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    padding: 40px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* =========================
+   TITLES
+========================= */
+h1 {
+    font-size: 2.6rem;
+    margin-bottom: 12px;
+}
+
+.glow-text {
+    text-shadow:
+        0 0 8px rgba(96, 165, 250, 0.4),
+        0 0 16px rgba(37, 99, 235, 0.6),
+        0 0 32px rgba(30, 64, 175, 0.7);
+}
+
+.subtitle {
+    margin-bottom: 40px;
+    color: #cbd5f5;
+    font-size: 0.95rem;
+}
+
+/* =========================
+   CARD
+========================= */
+.card {
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(8px);
+    border-radius: 14px;
+    padding: 36px;
+    width: 100%;
+    max-width: 520px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+    text-align: center;
+}
+
+/* =========================
+   BUTTONS
+========================= */
+.button-group {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    margin-top: 10px;
+}
+
+.btn {
+    padding: 16px 30px;
+    font-size: 1.05rem;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.4px;
+    transition: all 0.3s ease;
+}
+
+/* Primary */
+.btn.primary {
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    color: #ffffff;
+}
+
+/* Secondary */
+.btn.secondary {
+    background: transparent;
+    border: 1px solid #64748b;
+    color: #e5e7eb;
+}
+
+/* Success */
+.btn.success {
+    background: linear-gradient(135deg, #16a34a, #065f46);
+    color: #ffffff;
+}
+
+.btn:hover {
+    transform: translateY(-3px) scale(1.03);
+}
+
+.btn.primary:hover {
+    box-shadow:
+        0 0 14px rgba(37, 99, 235, 0.6),
+        0 0 28px rgba(37, 99, 235, 0.8);
+}
+
+.btn.secondary:hover {
+    background: rgba(148, 163, 184, 0.12);
+}
+
+.btn.success:hover {
+    box-shadow:
+        0 0 14px rgba(34, 197, 94, 0.6),
+        0 0 28px rgba(34, 197, 94, 0.8);
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+@media (max-width: 768px) {
+    h1 {
+        font-size: 2.2rem;
+    }
+}
+
+/* =========================
+   INTERACTIVE CANVAS BACKGROUND
+========================= */
+#interactive-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: transparent;
+}
+    </style>
+</head>
+
+<body>
+<canvas id="interactive-bg"></canvas>
+
+<!-- BACKGROUND -->
+<div class="background">
+    <span>Admin Panel</span>
+    <span>Smart City</span>
+    <span>Complaint Control</span>
+    <span>Secure Access</span>
+    <span>Utility Management</span>
+</div>
+
+<!-- MAIN -->
+<div class="container">
+    <h1 class="glow-text">Admin Dashboard</h1>
+    <p class="subtitle">
+        Manage and monitor public utility complaints efficiently
+    </p>
+
+    <div class="card">
+        <div class="button-group">
+            <button class="btn primary" onclick="goToNewComplaints()">
+                Complaint Box (New)
+            </button>
+
+            <button class="btn secondary" onclick="goToInProgress()">
+                Work In Progress
+            </button>
+
+            <button class="btn success" onclick="goToHistory()">
+                Completed History
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+/* =========================
+   NAVIGATION
+========================= */
+function goToNewComplaints() {
+    window.location.href = "complaintbox.html";
+}
+
+function goToInProgress() {
+    window.location.href = "workin-progress.html";
+}
+
+function goToHistory() {
+    window.location.href = "history.html";
+}
+
+/* =========================
+   INTERACTIVE BACKGROUND (CONNECTED + MOUSE)
+========================= */
+const canvas = document.getElementById("interactive-bg");
+const ctx = canvas.getContext("2d");
+
+let particles = [];
+const PARTICLE_COUNT = 140;        // INCREASED
+const CONNECT_DISTANCE = 140;      // LINE DISTANCE
+const MOUSE_RADIUS = 160;          // MOUSE EFFECT RANGE
+
+const mouse = { x: null, y: null };
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+window.addEventListener("mousemove", e => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+});
+
+window.addEventListener("mouseleave", () => {
+    mouse.x = null;
+    mouse.y = null;
+});
+
+/* =========================
+   PARTICLE CLASS
+========================= */
+class Particle {
+    constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.vx = (Math.random() - 0.5) * 0.7;
+        this.vy = (Math.random() - 0.5) * 0.7;
+        this.size = Math.random() * 1.8 + 0.8;
+    }
+
+    move() {
+        this.x += this.vx;
+        this.y += this.vy;
+
+        // Bounce
+        if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+
+        // Mouse interaction
+        if (mouse.x && mouse.y) {
+            const dx = this.x - mouse.x;
+            const dy = this.y - mouse.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+
+            if (dist < MOUSE_RADIUS) {
+                const force = (MOUSE_RADIUS - dist) / MOUSE_RADIUS;
+                this.vx += (dx / dist) * force * 0.6;
+                this.vy += (dy / dist) * force * 0.6;
+            }
+        }
+    }
+
+    draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(148,163,184,0.55)";
+        ctx.fill();
+    }
+}
+
+/* =========================
+   INIT
+========================= */
+function initParticles() {
+    particles = [];
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+        particles.push(new Particle());
+    }
+}
+
+/* =========================
+   CONNECT LINES
+========================= */
+function connectParticles() {
+    for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+
+            if (dist < CONNECT_DISTANCE) {
+                ctx.strokeStyle = `rgba(96,165,250,${1 - dist / CONNECT_DISTANCE})`;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(particles[i].x, particles[i].y);
+                ctx.lineTo(particles[j].x, particles[j].y);
+                ctx.stroke();
+            }
+        }
+    }
+}
+
+/* =========================
+   ANIMATION LOOP
+========================= */
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    particles.forEach(p => {
+        p.move();
+        p.draw();
+    });
+
+    connectParticles();
+    requestAnimationFrame(animate);
+}
+
+initParticles();
+animate();
+</script>
+
+</body>
+</html>

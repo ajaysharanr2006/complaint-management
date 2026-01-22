@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login & Signup</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+crossorigin="anonymous" />
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;300;400;500;600;700;800;900&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+    color: #fff;
+}
+
+body {
+    min-height: 100vh;
+    background: #1a1a2e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.auth-wrapper {
+    position: relative;
+    width: 950px;
+    height: 580px;
+    border: 2px solid #00d4ff;
+    box-shadow: 0 0 25px #00d4ff;
+    overflow: hidden;
+}
+
+.credentials-panel {
+    position: absolute;
+    width: 50%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.credentials-panel.signin {
+    left: 0;
+    padding: 0 40px;
+}
+
+.credentials-panel.signup {
+    right: 0;
+    padding: 0 40px;
+}
+
+.slide-element {
+    transition: .7s;
+}
+
+.credentials-panel.signin .slide-element {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.auth-wrapper.toggled .credentials-panel.signin .slide-element {
+    transform: translateX(-120%);
+    opacity: 0;
+}
+
+.credentials-panel.signup .slide-element {
+    transform: translateX(120%);
+    opacity: 0;
+    filter: blur(10px);
+}
+
+.auth-wrapper.toggled .credentials-panel.signup .slide-element {
+    transform: translateX(0);
+    opacity: 1;
+    filter: blur(0);
+}
+
+.field-wrapper {
+    position: relative;
+    margin-top: 25px;
+}
+
+.field-wrapper input {
+    width: 100%;
+    padding: 10px 0;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid #fff;
+    outline: none;
+    font-size: 16px;
+}
+
+.field-wrapper label {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    transition: .4s;
+    pointer-events: none;
+}
+
+.field-wrapper input:focus ~ label,
+.field-wrapper input:valid ~ label {
+    top: -6px;
+    color: #00d4ff;
+}
+
+.field-wrapper i {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.submit-button {
+    margin-top: 30px;
+    height: 45px;
+    border-radius: 40px;
+    background: transparent;
+    border: 2px solid #00d4ff;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+.submit-button:hover {
+    background: #00d4ff;
+    color: #1a1a2e;
+}
+
+.switch-link {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.switch-link a {
+    color: #00d4ff;
+    text-decoration: none;
+}
+
+.background-shape {
+    position: absolute;
+    right: 0;
+    top: -5px;
+    width: 850px;
+    height: 600px;
+    background: linear-gradient(45deg, #1a1a2e, #00d4ff);
+    transform: rotate(10deg) skewY(40deg);
+    transition: 1.5s ease;
+}
+
+.secondary-shape {
+    position: absolute;
+    left: 250px;
+    top: 100%;
+    width: 850px;
+    height: 700px;
+    background: #1a1a2e;
+    border-top: 3px solid #00d4ff;
+    transition: 1.5s ease;
+}
+
+.auth-wrapper.toggled .background-shape {
+    transform: rotate(0) skewY(0);
+}
+
+.auth-wrapper.toggled .secondary-shape {
+    transform: rotate(-11deg) skewY(-41deg);
+}
+
+.error-message {
+    color: #ff4444;
+    font-size: 14px;
+    margin-top: 10px;
+    display: none;
+}
+
+.success-message {
+    color: #00ff88;
+    font-size: 14px;
+    margin-top: 10px;
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="auth-wrapper">
+    <div class="background-shape"></div>
+    <div class="secondary-shape"></div>
+
+    <!-- LOGIN -->
+    <div class="credentials-panel signin">
+        <h2 class="slide-element">Admin Login</h2>
+
+        <form id="loginForm">
+            <div class="field-wrapper slide-element">
+                <input type="email" id="loginEmail" required>
+                <label>Email</label>
+                <i class="fa fa-envelope"></i>
+            </div>
+
+            <div class="field-wrapper slide-element">
+                <input type="password" id="loginPassword" required>
+                <label>Password</label>
+                <i class="fa fa-lock"></i>
+            </div>
+
+            <p class="error-message slide-element" id="loginError"></p>
+            <button type="submit" class="submit-button slide-element">Login</button>
+        </form>
+
+        <div class="switch-link slide-element">
+            <p>Don't have an account?<br>
+            <a href="#" class="register-trigger">Sign Up</a></p>
+        </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="credentials-panel signup">
+        <h2 class="slide-element">Admin Register</h2>
+
+        <form id="registerForm">
+            <div class="field-wrapper slide-element">
+                <input type="text" id="registerName" required>
+                <label>Name</label>
+                <i class="fa fa-user"></i>
+            </div>
+
+            <div class="field-wrapper slide-element">
+                <input type="email" id="registerEmail" required>
+                <label>Email</label>
+                <i class="fa fa-envelope"></i>
+            </div>
+
+            <div class="field-wrapper slide-element">
+                <input type="password" id="registerPassword" required>
+                <label>Password</label>
+                <i class="fa fa-lock"></i>
+            </div>
+
+            <div class="field-wrapper slide-element">
+                <input type="tel" id="registerPhone" required>
+                <label>Phone</label>
+                <i class="fa fa-phone"></i>
+            </div>
+
+            <p class="error-message slide-element" id="registerError"></p>
+            <p class="success-message slide-element" id="registerSuccess"></p>
+            <button type="submit" class="submit-button slide-element">Register</button>
+        </form>
+
+        <div class="switch-link slide-element">
+            <p>Already have an account?<br>
+            <a href="#" class="login-trigger">Sign In</a></p>
+        </div>
+    </div>
+</div>
+
+<script>
+const API_URL = 'http://localhost:5000/api';
+const wrapper = document.querySelector('.auth-wrapper');
+
+// Switch between login and register
+document.querySelector('.register-trigger').onclick = e => {
+    e.preventDefault();
+    wrapper.classList.add('toggled');
+    document.getElementById('loginError').style.display = 'none';
+};
+
+document.querySelector('.login-trigger').onclick = e => {
+    e.preventDefault();
+    wrapper.classList.remove('toggled');
+    document.getElementById('registerError').style.display = 'none';
+    document.getElementById('registerSuccess').style.display = 'none';
+};
+
+// LOGIN
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const email = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
+    const errorDiv = document.getElementById('loginError');
+    
+    try {
+        const response = await fetch(`${API_URL}/auth/login`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email, password })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Check if user is actually an admin
+            if (data.data.user.role !== 'admin') {
+                errorDiv.textContent = 'Access denied. Admin account required.';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            // Save token and user data
+            localStorage.setItem('token', data.data.token);
+            localStorage.setItem('user', JSON.stringify(data.data.user));
+            
+            // Redirect to admin dashboard
+            window.location.href = 'admin.html';
+        } else {
+            errorDiv.textContent = data.message;
+            errorDiv.style.display = 'block';
+        }
+    } catch (error) {
+        errorDiv.textContent = 'Connection error. Please check if backend is running.';
+        errorDiv.style.display = 'block';
+        console.error('Login error:', error);
+    }
+});
+
+// REGISTER
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const name = document.getElementById('registerName').value;
+    const email = document.getElementById('registerEmail').value;
+    const password = document.getElementById('registerPassword').value;
+    const phone = document.getElementById('registerPhone').value;
+    const errorDiv = document.getElementById('registerError');
+    const successDiv = document.getElementById('registerSuccess');
+    
+    try {
+        const response = await fetch(`${API_URL}/auth/register`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                name,
+                email,
+                password,
+                phone,
+                role: 'admin'
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            successDiv.textContent = 'Registration successful! Redirecting...';
+            successDiv.style.display = 'block';
+            errorDiv.style.display = 'none';
+            
+            // Save token and user data
+            localStorage.setItem('token', data.data.token);
+            localStorage.setItem('user', JSON.stringify(data.data.user));
+            
+            // Redirect after 1 second
+            setTimeout(() => {
+                window.location.href = './admin.html';
+            }, 1000);
+        } else {
+            errorDiv.textContent = data.message;
+            errorDiv.style.display = 'block';
+            successDiv.style.display = 'none';
+        }
+    } catch (error) {
+        errorDiv.textContent = 'Connection error. Please check if backend is running.';
+        errorDiv.style.display = 'block';
+        console.error('Register error:', error);
+    }
+});
+</script>
+
+</body>
+</html>
